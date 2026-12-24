@@ -58,7 +58,7 @@ See the [administrator guide](docs/ADMIN_GUIDE.md) for detailed instructions. Wi
 
 ### 2. Download and install
 
-Download the source ZIP from GitHub, extract it into a folder, and open a terminal in that folder. Run these commands as your ordinary desktop user, **not root**:
+Download the source ZIP from the [alpha release](https://github.com/oliseyenumomodi/oliseyenum-cloud/releases/tag/v0.4.4-alpha), extract it into a folder, and open a terminal in that folder. Run these commands as your ordinary desktop user, **not root**:
 
 ```bash
 bash install-local.sh --check

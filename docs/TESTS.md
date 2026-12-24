@@ -41,3 +41,7 @@ Use a verified native SFTPGo binary and resource files for integration tests. Br
 Do not treat this alpha as a substitute for a security-audited production file-sharing service. Keep real confidential files out of public alpha tests.
 
 - Release dependency screening (24 December 2026): the public OSV API returned no advisories for the 23 pinned Python package/version pairs. This is a point-in-time database check, not a code or native dependency security audit.
+
+## Exact public-release tree
+
+Final isolated regression on the staged public source, including real Chromium browser workflows: **55 passed, 0 failed, 0 skipped** (one third-party TestClient deprecation warning). The 23 pinned Python package versions were checked against the public OSV advisory database; no advisory was returned. The earlier private GitHub Actions run was not started because GitHub reported an account billing restriction. No hosted CI success is claimed from that run; local tests ran successfully. The workflow can also be dispatched manually.
