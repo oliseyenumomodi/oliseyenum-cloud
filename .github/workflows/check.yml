@@ -1,0 +1,45 @@
+name: Linux alpha checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned SFTPGo without starting a daemon
+        run: |
+          set -euo pipefail
+          pkg="$RUNNER_TEMP/sftpgo_2.8.0-1_amd64.deb"
+          curl --fail --silent --show-error --location --retry 3 https://github.com/drakkan/sftpgo/releases/download/v2.8.0/sftpgo_2.8.0-1_amd64.deb -o "$pkg"
+          echo "2b15e864ac6a6b5f9f4ad7c1ca7af79f14849c7a3a88c4fbfff0be9a68b29d23  $pkg" | sha256sum --check --strict
+          dpkg-deb -x "$pkg" "$RUNNER_TEMP/sftpgo"
+          sudo install -m 755 "$RUNNER_TEMP/sftpgo/usr/bin/sftpgo" /usr/bin/sftpgo
+          sudo mkdir -p /usr/share/sftpgo
+          sudo cp -a "$RUNNER_TEMP/sftpgo/usr/share/sftpgo/." /usr/share/sftpgo/
+          sftpgo --version
+      - name: Install locked Python runtime
+        run: |
+          set -euo pipefail
+          python3 -m venv .venv
+          .venv/bin/python -m pip install --only-binary=:all: --require-hashes -r requirements.txt
+          .venv/bin/python -m pip install -r dev.txt
+          .venv/bin/python -m pip check
+      - name: Check scripts and synthetic integration
+        run: |
+          set -euo pipefail
+          bash -n install-local.sh linux/private.sh
+          node --check static/ui.js
+          PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q
+      - name: Real Chromium browser checks
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/oc-playwright" --no-save --ignore-scripts playwright@1.62.1
+          export OC_PLAYWRIGHT_MODULE="$RUNNER_TEMP/oc-playwright/node_modules/playwright"
+          export OC_CHROME="$(command -v google-chrome)"
+          PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q tests/test_share_browser.py::test_browser_ui tests/test_managed_admin_browser.py tests/test_account_portal_browser.py

@@ -1,0 +1,2 @@
+# Verified local regression tools; Node Playwright is installed separately.
+pytest==9.0.2
